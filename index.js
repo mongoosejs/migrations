@@ -55,7 +55,7 @@ exports.initMigrationFramework = function initMigrationFramework(conn) {
   exports.initMigrationModels(conn);
 
   mongoose.plugin(function(schema) {
-    schema.pre(writeOps, { query: true, document: false }, async function migrationPreWriteOp(next) {
+    schema.pre(writeOps, { query: true, document: false }, async function migrationPreWriteOp() {
       if (migration == null) {
         return;
       }
@@ -90,7 +90,7 @@ exports.initMigrationFramework = function initMigrationFramework(conn) {
       mongooseObjToOp.set(this, op);
 
       if (res.lastErrorObject.updatedExisting) {
-        next(mongoose.skipMiddlewareFunction(op.result));
+        throw mongoose.skipMiddlewareFunction(op.result);
       }
     });
 
@@ -116,7 +116,7 @@ exports.initMigrationFramework = function initMigrationFramework(conn) {
       await op.save();
     });
 
-    schema.pre('save', async function migrationPreSave(next) {
+    schema.pre('save', async function migrationPreSave() {
       if (migration == null) {
         return;
       }
@@ -156,7 +156,7 @@ exports.initMigrationFramework = function initMigrationFramework(conn) {
       mongooseObjToOp.set(this, op);
 
       if (res.lastErrorObject.updatedExisting) {
-        next(mongoose.skipMiddlewareFunction(op.result));
+        throw mongoose.skipMiddlewareFunction(op.result);
       }
     });
 
